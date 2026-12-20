@@ -3,13 +3,13 @@
     <channel>
         <title>Arta</title>
         <item>
-            <title>0.1.7</title>
-            <pubDate>Tue, 27 Oct 2026 17:51:21 +0000</pubDate>
-            <sparkle:version>1007</sparkle:version>
-            <sparkle:shortVersionString>0.1.7</sparkle:shortVersionString>
+            <title>0.2.0</title>
+            <pubDate>Sun, 20 Dec 2026 14:43:03 +0000</pubDate>
+            <sparkle:version>2000</sparkle:version>
+            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/bhanurp/arta/releases/download/v0.1.7/Arta-v0.1.7-macos-arm64.zip" length="13939656" type="application/octet-stream" sparkle:edSignature="HWxLwFP0hPMLEqD3QeGuvJyTFMtEQjZxnY/FTlaHXgbE8gvrU1iAGjyRefMBWrrdkzU0y7EC40Xw0SegO9KJBA=="/>
+            <enclosure url="https://github.com/bhanurp/arta/releases/download/v0.2.0/Arta-v0.2.0-macos-arm64.zip" length="14028299" type="application/octet-stream" sparkle:edSignature="X9mYCTOpTB/j7MFRkfkcdP8Z4ccPifKrugSyqtBHbo3Azag8WXFv9kZG71dCi1IKLJ5/4dvmLd5QuoNqoTJlDg=="/>
         </item>
     </channel>
 </rss>
