@@ -175,6 +175,12 @@ public enum AgentReducer {
         == false
         ? event.sessionName : old?.sessionName)
     store.sessions[id] = snapshot
+    let progressKinds: [AgentEvent.Kind] = [.turnStarted, .turnProgress, .inputRequested]
+    store.sessions[id]?.activityMessage =
+      progressKinds.contains(event.kind) && event.message != nil
+      ? event.message
+      : old?.state == state && !changedRun && event.kind != .turnStarted
+        ? old?.activityMessage : nil
     var lifecycles = store.agentLifecycles ?? [:]
     lifecycles[id] = lifecycle
     store.agentLifecycles = lifecycles

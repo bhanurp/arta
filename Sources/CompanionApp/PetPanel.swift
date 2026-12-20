@@ -422,7 +422,7 @@ final class PetPanel: NSObject {
   let bell = BellButton(frame: NSRect(x: 52, y: 0, width: 44, height: 44))
   let gitCount = GitCounterButton(frame: NSRect(x: 140, y: 0, width: 44, height: 44))
   var commitsToday = 0
-  override init() {
+  init(showInitially: Bool = true) {
     petPanel = FloatingPanel(
       contentRect: NSRect(x: 0, y: 0, width: 192, height: 188),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -498,7 +498,7 @@ final class PetPanel: NSObject {
       : NSPoint(x: screen.maxX - 192, y: screen.minY + 45)
     petPanel.setFrameOrigin(point)
     clamp()
-    petPanel.orderFrontRegardless()
+    if showInitially { petPanel.orderFrontRegardless() }
     pet.moved = { [weak self] in
       self?.clamp()
       self?.positionCards()
@@ -828,7 +828,7 @@ final class PetPanel: NSObject {
       pet.hovering = false
       pet.frameIndex = 0
       petPanel.orderOut(nil)
-      for panel in cards + stackBackings { panel.orderOut(nil) }
+      for panel in cards + stackBackings + [summaryPanel].compactMap({ $0 }) { panel.orderOut(nil) }
     }
   }
 }

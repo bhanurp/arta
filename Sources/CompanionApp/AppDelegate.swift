@@ -17,6 +17,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   var enableButton: NSButton?
   var store = SessionStore()
   var panel: PetPanel!
+  var sessionsPanel: SessionsPanel!
+  var presentation: CompanionPresentation =
+    CommandLine.arguments.contains("--sessions")
+    ? .sessions : .selected()
+  var presentationMenuItems: [NSMenuItem] = []
+  var presentationPicker: NSPopUpButton?
   var status: NSStatusItem!
   private let workingMenuItem = NSMenuItem(title: "Working: 0", action: nil, keyEquivalent: "")
   private let inputMenuItem = NSMenuItem(
@@ -70,7 +76,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         diagnostic = "Could not refresh the tracking helper: \(error.localizedDescription)"
       }
     }
-    panel = PetPanel()
+    panel = PetPanel(showInitially: presentation == .pet)
+    sessionsPanel = SessionsPanel()
     let alias = root.appendingPathComponent("arta")
     if !FileManager.default.fileExists(atPath: alias.path) {
       try? FileManager.default.createSymbolicLink(
@@ -111,6 +118,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     add(menu, "New agent session…", #selector(newChat))
     add(menu, "Set up Terminal permissions…", #selector(setUpTerminalPermissions))
     add(menu, "Sessions & settings…", #selector(showSessions))
+    configurePresentation(in: menu)
+    add(menu, "Git commits…", #selector(showGitCommits))
     let appearance = NSMenuItem(title: "Appearance", action: nil, keyEquivalent: "")
     let appearanceMenu = NSMenu()
     let appIcon = NSMenuItem(title: "Companion", action: nil, keyEquivalent: "")
@@ -145,23 +154,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     store.queue.history.removeAll { $0.sessionID == "demo" }
     if CommandLine.arguments.contains("--demo") { demo() }
     if installed { discover() }
-    refresh()
+    applyPresentation()
     if CommandLine.arguments.contains("--verify-presentation") {
       precondition(panel.petPanel.alphaValue == 0 && !status.isVisible)
+      if presentation == .sessions {
+        precondition(animation == nil && !panel.petPanel.isVisible)
+        precondition(sessionsPanel.window.isVisible && sessionsPanel.window.alphaValue == 0)
+        precondition(panel.particlePanels.isEmpty && panel.cards.allSatisfy { !$0.isVisible })
+      }
       print("Verification presentation stays off the desktop.")
       fflush(stdout)
     }
     timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
       self?.poll()
     }
-    animation = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
-      self?.panel.animate()
-    }
     NotificationCenter.default.addObserver(
       forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
     ) { [weak self] _ in
       self?.panel.clamp()
       self?.panel.positionCards()
+      self?.sessionsPanel.clamp()
       self?.refresh()
     }
     if !installed && !CommandLine.arguments.contains("--demo") { showSessions() }
@@ -277,11 +289,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     let state = waiting > 0 ? 2 : working > 0 ? 1 : completed ? 3 : 0
     panel.pet.badge = "\(working) working · \(store.queue.pending.count) queued"
-    panel.render(
-      store.queue.visible, state: state, unread: store.queue.allMessages.filter { !$0.read }.count,
-      commits: store.dailyCommits?.count() ?? 0, working: working > 0,
-      pending: store.queue.pending.count,
-      briefing: briefing.hasNewActivity ? briefing.summary : nil, visibleLimit: limit)
+    if presentation == .sessions {
+      sessionsPanel.update(SessionCards.build(store, enabled: enabled))
+    } else {
+      panel.render(
+        store.queue.visible, state: state,
+        unread: store.queue.allMessages.filter { !$0.read }.count,
+        commits: store.dailyCommits?.count() ?? 0, working: working > 0,
+        pending: store.queue.pending.count,
+        briefing: briefing.hasNewActivity ? briefing.summary : nil, visibleLimit: limit)
+    }
     workingMenuItem.title = "Working: \(working)"
     inputMenuItem.title = "Needs your input: \(waiting)"
     status.button?.toolTip = "Arta · \(working) working · \(waiting) need you"
@@ -291,7 +308,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if window?.isVisible == true { updateList() }
     gitCommitsController.refreshIfVisible()
   }
-  @objc func toggle() { panel.setVisible(!panel.petPanel.isVisible) }
+  @objc func toggle() {
+    if presentation == .sessions {
+      sessionsPanel.setVisible(!sessionsPanel.window.isVisible)
+    } else {
+      panel.setVisible(!panel.petPanel.isVisible)
+      updatePetAnimation()
+    }
+  }
   @objc func quit() {
     try? tracking?.database.save(store)
     NSApp.terminate(nil)
@@ -304,8 +328,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       Notice(
         sessionID: "sample", title: "Sample notification",
         message: "Your companion is ready. Real session messages appear here."))
-    panel.setVisible(true)
-    panel.revealForAttention()
+    if presentation == .sessions {
+      sessionsPanel.setVisible(true)
+      sessionsPanel.showFeedback("Sample notification · Your companion is ready.")
+    } else {
+      panel.setVisible(true)
+      panel.revealForAttention()
+      updatePetAnimation()
+    }
     refresh()
   }
   func demo() {
@@ -345,6 +375,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     integrations.action = #selector(changeIntegration(_:))
     integrationPicker = integrations
     view.addSubview(integrations)
+    let modePicker = NSPopUpButton(frame: NSRect(x: 355, y: 658, width: 270, height: 30))
+    modePicker.addItems(withTitles: CompanionPresentation.allCases.map(\.title))
+    modePicker.selectItem(at: CompanionPresentation.allCases.firstIndex(of: presentation) ?? 0)
+    modePicker.target = self
+    modePicker.action = #selector(selectPresentation(_:))
+    modePicker.setAccessibilityLabel("Desktop view")
+    modePicker.toolTip = "Choose Pet or compact floating sessions"
+    presentationPicker = modePicker
+    view.addSubview(modePicker)
     let install = NSButton(
       title: "Enable tracking", target: self, action: #selector(installAndStart))
     enableButton = install

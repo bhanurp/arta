@@ -49,6 +49,8 @@ public struct SessionSnapshot: Codable, Identifiable {
   public var sourceInstanceID: String?
   public var connectionState: AgentConnectionState?
   public var sessionName: String?
+  /// Current activity captured from progress events, separate from retained notice text.
+  public var activityMessage: String?
   public var title: String {
     let path = project.trimmingCharacters(in: .whitespacesAndNewlines)
     let name = path.isEmpty ? "" : URL(fileURLWithPath: path).lastPathComponent
@@ -120,6 +122,7 @@ public struct SessionStore: Codable {
       requestID: preserveInput
         ? old?.requestID : event.kind == .needsInput ? (event.requestID ?? old?.requestID) : nil)
     sessions[event.sessionID] = snapshot
+    sessions[event.sessionID]?.activityMessage = preserveInput ? nil : event.message
     if snapshot.state != .needsInput { queue.resolve(sessionID: event.sessionID) }
     let sameRequest =
       event.kind == .needsInput && old?.state == .needsInput
