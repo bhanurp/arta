@@ -16,7 +16,7 @@ cleanup() {
 trap cleanup EXIT
 if [[ -e "$HIDDEN" ]]; then echo "Previous packaging check has not restored its resources" >&2; exit 1; fi
 if [[ -d "$RESOURCE" ]]; then mv "$RESOURCE" "$HIDDEN"; fi
-ARTA_DATA_DIR="$CHECK_DATA" CLAUDE_CONFIG_DIR="$CHECK_DATA/claude" CODEX_HOME="$CHECK_DATA/codex" XDG_CONFIG_HOME="$CHECK_DATA/config" dist/Arta.app/Contents/MacOS/CompanionApp --demo --verify-presentation > dist/packaged-launch.log 2>&1 &
+ARTA_DATA_DIR="$CHECK_DATA" CLAUDE_CONFIG_DIR="$CHECK_DATA/claude" CODEX_HOME="$CHECK_DATA/codex" XDG_CONFIG_HOME="$CHECK_DATA/config" dist/Arta.app/Contents/MacOS/CompanionApp --demo --verify-presentation "$@" > dist/packaged-launch.log 2>&1 &
 CHECK_PID=$!
 # Initialization can be slower on a cold machine. Wait up to 30 seconds for
 # confirmation, checking process health on every iteration.

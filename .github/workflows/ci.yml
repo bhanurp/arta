@@ -51,6 +51,8 @@ jobs:
         run: node scripts/test-opencode-plugin.mjs
       - name: Native notification presentation
         run: scripts/check-notifications.sh
+      - name: Compact floating sessions presentation
+        run: bash scripts/check-sessions.sh
       - name: Git commit history presentation
         run: scripts/check-git-commits.sh
       - name: Background work presentation
@@ -61,6 +63,8 @@ jobs:
         run: scripts/build-app.sh
       - name: Launch packaged app without build resources
         run: scripts/check-packaged-app.sh
+      - name: Launch packaged floating sessions
+        run: scripts/check-packaged-app.sh --sessions
       - name: Verify app bundle
         run: |
           codesign --verify --deep --strict dist/Arta.app

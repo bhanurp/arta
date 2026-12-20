@@ -32,6 +32,7 @@ Arta floats above your other apps and keeps an eye on your local coding sessions
 - **Today’s commits at a glance.** The compact hover bar shows a monochrome Git diamond with a badge for today’s successful commits from tracked sessions. The count survives restarts and resets at local midnight; pushes do not increment it. Click the Git button to browse commit SHAs, repository names and branches in a resizable window. Switch between today and all recorded commits, and use the copy icon beside any SHA to copy its full value. Only commits observed by Arta are included; unavailable metadata is labeled “Not supplied”.
 - **A small menu-bar presence.** A static Arta pet icon replaces the long status text. Hover over it for working and waiting counts; click it for the menu.
 - **One place for your sessions.** See which sessions are working or waiting for you.
+- **Compact floating sessions.** Choose **View → Floating sessions** from the menu bar (or the desktop-view picker in Settings) to replace the pet with quiet cards. Each card shows the project/session title, current observed activity and agent. Input requests stay at the top; click a card to open its source session where supported. For VS Code and other hosts without exact session navigation, Arta activates the app and you may need to select the session yourself. The stack is movable, resizable and scrollable, with no pet animations or Git particles. Close it to hide it; **Show / hide companion** reopens the selected view. Switch back with **View → Pet**. The view choice and independent stack position are saved.
 - **Notifications that make room.** Two cards appear by default. Choose your own limit; dismiss one to bring the next queued message into view.
 - **A subtle working signal.** A small green activity bar above the pet shows when Claude is working. It disappears on hover or while notification cards are visible; it indicates activity, not a completion percentage.
 - **Quiet by default.** The button bar appears on hover. Completion and input requests can open the notification tray; routine activity stays out of the way.
@@ -72,7 +73,7 @@ still provides Claude-only tracking. See [integration coverage and extension gui
 
 **Requires macOS 14 or later and an installed, signed-in supported agent: Claude Code, Codex, or OpenCode.**
 
-1. Download **Arta-v0.1.7-macos-arm64.zip** from the [latest release](https://github.com/bhanurp/arta/releases/latest) (Apple Silicon), or build from source below. Newer development builds are available as artifacts from successful [CI runs](https://github.com/bhanurp/arta/actions/workflows/ci.yml).
+1. Download **Arta-v0.2.0-macos-arm64.zip** from the [latest release](https://github.com/bhanurp/arta/releases/latest) (Apple Silicon), or build from source below. Newer development builds are available as artifacts from successful [CI runs](https://github.com/bhanurp/arta/actions/workflows/ci.yml).
 2. Extract the archive, open **Arta.app**, choose your agent in Settings, and click **Enable tracking**.
 3. Approve macOS Automation and Accessibility requests to enable new Terminal tabs. Permission setup can be retried from the menu bar.
 4. Start or continue a supported local agent session. For Codex, review and trust Arta’s hook entries through `/hooks` when prompted. Arta then picks up its events automatically.
