@@ -265,9 +265,9 @@ final class SessionsPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate,
     button.layer?.borderWidth = tableView.selectedRow == row ? 1.5 : 0
     button.layer?.borderColor = NSColor.controlAccentColor.cgColor
     button.open = { [weak self] in self?.onOpen?($0) }
-    button.toolTip = rows[row].title + "\n" + rows[row].activity + "\n" + rows[row].detail
+    button.toolTip = rows[row].fullTitle + "\n" + rows[row].fullActivity + "\n" + rows[row].detail
     button.setAccessibilityLabel(
-      rows[row].title + ". " + rows[row].activity + ". " + rows[row].detail)
+      rows[row].fullTitle + ". " + rows[row].fullActivity + ". " + rows[row].detail)
     return button
   }
 

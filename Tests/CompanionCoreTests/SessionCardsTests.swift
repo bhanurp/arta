@@ -77,6 +77,26 @@ final class SessionCardsTests: XCTestCase {
     XCTAssertFalse(row.title.contains("\n"))
     XCTAssertFalse(row.activity.contains("\t"))
     XCTAssertFalse(row.title.contains("internal-id"))
+    XCTAssertEqual(
+      row.fullTitle, "Project · " + Array(repeating: "界", count: 200).joined(separator: " "))
+    XCTAssertEqual(row.fullActivity, Array(repeating: "é", count: 300).joined(separator: " "))
+  }
+
+  func testBlankActivityUsesNeutralFallbacks() {
+    var store = SessionStore()
+    var working = session("work", .working)
+    working.activityMessage = " \n\t "
+    var input = session("input", .needsInput)
+    input.message = " \t "
+    store.sessions = [working.id: working, input.id: input]
+    XCTAssertEqual(
+      SessionCards.build(store, enabled: ["codex"]).map(\.activity),
+      ["Your agent needs input", "Working…"])
+    var lifecycle = AgentLifecycle(runID: "run")
+    lifecycle.requests = ["request": " \n "]
+    store.agentLifecycles = [input.id: lifecycle]
+    XCTAssertEqual(
+      SessionCards.build(store, enabled: ["codex"]).first?.activity, "Your agent needs input")
   }
 
   func testAttachmentMetadataIsNotUsedAsAHeading() {

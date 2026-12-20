@@ -11,10 +11,12 @@ import CompanionCore
     let panel = SessionsPanel(defaults: defaults)
     defer { panel.setVisible(false); panel.window.close() }
     var store = SessionStore()
+    let longRequest = String(repeating: "Permission detail ", count: 40).trimmingCharacters(in: .whitespaces)
     for index in 0..<40 {
       var event = SessionEvent(sessionID: "fixture-\(index)", kind: index == 39 ? .needsInput : .working,
                                project: "/tmp/Fixture", message: "Reading files")
       event.time = Date(timeIntervalSince1970: Double(index))
+      if index == 39 { event.message = longRequest }
       store.apply(event)
     }
     let rows = SessionCards.build(store, enabled: ["claude-code"])
@@ -40,6 +42,8 @@ import CompanionCore
     var selected: String?
     panel.onOpen = { selected = $0 }
     let first = table.view(atColumn: 0, row: 0, makeIfNecessary: true) as! NSButton
+    precondition(first.toolTip?.contains(longRequest) == true, "Tooltip must retain the complete input request")
+    precondition(first.accessibilityLabel()?.contains(longRequest) == true, "Accessibility must retain the complete input request")
     first.performClick(nil)
     precondition(selected == "fixture-39", "Card must dispatch the original internal identity")
     selected = nil

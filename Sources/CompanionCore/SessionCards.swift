@@ -20,6 +20,8 @@ public struct SessionCardSnapshot: Equatable, Identifiable {
   public var id: String
   public var title: String
   public var activity: String
+  public var fullTitle: String
+  public var fullActivity: String
   public var detail: String
   public var state: SessionState
 }
@@ -65,16 +67,16 @@ public enum SessionCards {
         label = project.isEmpty || project.hasPrefix("g-p-") ? agent : project
       }
       if project.hasPrefix("g-p-") {
-        let name = isAttachmentMetadata ? "" : bounded(rawName, limit: 80)
+        let name = isAttachmentMetadata ? "" : normalized(rawName)
         label = name.isEmpty ? agent : agent + " · " + name
       }
       let turn = store.agentLifecycles?[session.id]?.currentTurnID
       var activity: String
       switch effectiveState {
       case .needsInput:
-        activity =
+        let request =
           store.agentLifecycles?[session.id]?.requests.sorted { $0.key < $1.key }.first?.value
-          ?? session.message ?? "Your agent needs input"
+        activity = nonempty(request) ?? nonempty(session.message) ?? "Your agent needs input"
       case .working:
         if let turn,
           let check = store.background?.checks.filter({
@@ -84,7 +86,7 @@ public enum SessionCards {
         {
           activity = "Running " + check.label
         } else {
-          activity = session.activityMessage ?? "Working…"
+          activity = nonempty(session.activityMessage) ?? "Working…"
         }
       case .finished:
         let verification =
@@ -110,6 +112,7 @@ public enum SessionCards {
       return SessionCardSnapshot(
         id: session.id, title: bounded(label, limit: 100),
         activity: bounded(activity, limit: 180),
+        fullTitle: normalized(label), fullActivity: normalized(activity),
         detail: status + " · " + agent + (disconnected ? " · Disconnected" : ""),
         state: effectiveState)
     }
@@ -117,8 +120,19 @@ public enum SessionCards {
 
   /// Collapse provider whitespace and cap by grapheme clusters, preserving Unicode.
   private static func bounded(_ value: String, limit: Int) -> String {
-    let line = value.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(
-      separator: " ")
+    let line = normalized(value)
     return line.count > limit ? String(line.prefix(limit - 1)) + "…" : line
+  }
+
+  /// Retains complete provider text while collapsing whitespace for descriptions.
+  private static func normalized(_ value: String) -> String {
+    value.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
+  }
+
+  /// Treats whitespace-only messages as absent before selecting activity fallbacks.
+  private static func nonempty(_ value: String?) -> String? {
+    guard let value else { return nil }
+    let line = normalized(value)
+    return line.isEmpty ? nil : line
   }
 }
